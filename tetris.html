@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="styles.css">
+	<title>TETRIS - UT CS</title>
+
+	<style>
+		/* ---- tetris page, scoped to .t-* and reusing the index's retro look ---- */
+
+		.t-table {
+			margin: 0 auto;
+			max-width: 720px;
+			background: #ffffff;
+			border: 4px ridge #808080;
+			padding: 18px;
+			font-family: "Times New Roman", Times, serif;
+			font-size: 17px;
+			color: #000000;
+		}
+
+		.t-title {
+			font-family: "Comic Sans MS", "Comic Neue", cursive;
+			font-size: 30px;
+			font-weight: bold;
+			text-align: center;
+			margin: 4px 0 2px;
+			color: #bf5700;
+			text-shadow: 2px 2px 0 #ffcc00, 3px 3px 0 #808080;
+		}
+
+		.t-sub {
+			text-align: center;
+			font-family: "Comic Sans MS", "Comic Neue", cursive;
+			font-size: 14px;
+			color: #000080;
+			margin: 0 0 12px;
+		}
+
+		.t-cab {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 16px;
+			justify-content: center;
+			align-items: flex-start;
+		}
+
+		.t-screen {
+			border: 4px inset #c0c0c0;
+			background: #000000;
+			padding: 4px;
+			line-height: 0;
+		}
+
+		#t-board {
+			display: block;
+			image-rendering: pixelated;
+		}
+
+		.t-panel {
+			min-width: 150px;
+			font-family: "Courier New", Courier, monospace;
+			font-size: 14px;
+		}
+
+		.t-box {
+			border: 3px inset #c0c0c0;
+			background: #ffffcc;
+			padding: 8px 10px;
+			margin-bottom: 10px;
+		}
+
+		.t-box h3 {
+			margin: 0 0 4px;
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: 11px;
+			letter-spacing: 1px;
+			color: #000080;
+		}
+
+		.t-num {
+			font-size: 20px;
+			font-weight: bold;
+			letter-spacing: 2px;
+			background: #000000;
+			color: #00ff00;
+			border: 2px inset #808080;
+			padding: 2px 6px;
+			display: block;
+			text-align: right;
+		}
+
+		#t-next {
+			display: block;
+			background: #000000;
+			border: 2px inset #808080;
+			margin: 0 auto;
+		}
+
+		.t-btn {
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: 13px;
+			font-weight: bold;
+			padding: 6px 10px;
+			border: 3px outset #c0c0c0;
+			background: #c0c0c0;
+			color: #000000;
+			cursor: pointer;
+		}
+
+		.t-btn:active {
+			border-style: inset;
+		}
+
+		.t-pad {
+			display: none;
+			margin-top: 10px;
+			text-align: center;
+		}
+
+		.t-pad .t-btn {
+			min-width: 52px;
+			margin: 3px;
+		}
+
+		.t-keys {
+			border: 3px inset #c0c0c0;
+			background: #ffffcc;
+			padding: 10px 14px;
+			margin-top: 14px;
+			font-family: "Courier New", Courier, monospace;
+			font-size: 14px;
+		}
+
+		.t-keys b {
+			color: #bf5700;
+		}
+
+		.t-small {
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: 12px;
+			color: #333333;
+		}
+
+		/* touch devices get the on-screen d-pad */
+		@media (hover: none) and (pointer: coarse) {
+			.t-pad {
+				display: block;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="navbar">
+	<a href="index.html">Home</a>
+	<a href="cs.html">Computer Science</a>
+	<a href="economics.html">Economics</a>
+	<a href="lc3-extension.html">LC-3 VSCode Extension</a>
+	<a href="resume.xhtml">Resume</a>
+	<a href="about.html">About Me</a>
+	<a href="tetris.html">Tetris</a>
+</div>
+
+	<div class="page">
+		<div class="t-table">
+
+			<div class="t-title">T E T R I S</div>
+			<div class="t-sub">~ now loading on abdonmorales.github.io ~</div>
+
+			<hr size="3" noshade>
+
+			<div class="t-cab">
+				<div class="t-screen">
+					<canvas id="t-board" width="240" height="480"></canvas>
+				</div>
+
+				<div class="t-panel">
+					<div class="t-box">
+						<h3>NEXT</h3>
+						<canvas id="t-next" width="88" height="88"></canvas>
+					</div>
+					<div class="t-box">
+						<h3>SCORE</h3><span class="t-num" id="t-score">0</span>
+					</div>
+					<div class="t-box">
+						<h3>LINES</h3><span class="t-num" id="t-lines">0</span>
+					</div>
+					<div class="t-box">
+						<h3>LEVEL</h3><span class="t-num" id="t-level">1</span>
+					</div>
+					<div class="t-box">
+						<h3>HI-SCORE</h3><span class="t-num" id="t-hi">0</span>
+					</div>
+					<div style="text-align:center">
+						<button class="t-btn" id="t-start">START</button>
+						<button class="t-btn" id="t-pause">PAUSE</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="t-pad">
+				<button class="t-btn" data-act="rotate">ROTATE</button><br>
+				<button class="t-btn" data-act="left">&larr;</button>
+				<button class="t-btn" data-act="down">&darr;</button>
+				<button class="t-btn" data-act="right">&rarr;</button><br>
+				<button class="t-btn" data-act="drop">HARD DROP</button>
+			</div>
+
+			<div class="t-keys">
+				<b>&larr; &rarr;</b> move &nbsp;&middot;&nbsp; <b>&uarr;</b> rotate &nbsp;&middot;&nbsp;
+				<b>&darr;</b> soft drop &nbsp;&middot;&nbsp; <b>SPACE</b> hard drop<br>
+				<b>P</b> pause &nbsp;&middot;&nbsp; <b>R</b> restart
+			</div>
+
+			<p class="t-small" style="text-align:center; margin-top:12px">
+				Hi-score is saved in your own browser. Back to <a href="index.html">the homepage</a>.
+			</p>
+
+		</div>
+	</div>
+
+	<div style="text-align: center;">
+		<footer>
+			<p>&copy; 1995-2026 The University of Texas at Austin (Computer Science Dept) and Abdon Morales. All rights
+				reserved.</p>
+		</footer>
+	</div>
+
+	<script>
+		(function () {
+			var COLS = 10, ROWS = 20, CELL = 24;
+			var board = document.getElementById('t-board');
+			var ctx = board.getContext('2d');
+			var nextCv = document.getElementById('t-next');
+			var nctx = nextCv.getContext('2d');
+
+			var SHAPES = {
+				I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+				J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+				L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+				O: [[1, 1], [1, 1]],
+				S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+				T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+				Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]]
+			};
+			var COLORS = {
+				I: '#00ffff', J: '#0000ff', L: '#ff8000',
+				O: '#ffff00', S: '#00ff00', T: '#ff00ff', Z: '#ff0000'
+			};
+			var KEYS = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+
+			var grid, piece, nextPiece, bag = [];
+			var score = 0, lines = 0, level = 1, hi = 0;
+			var running = false, paused = false, dead = false;
+			var dropAcc = 0, lastTime = 0, rafId = null;
+
+			try { hi = parseInt(localStorage.getItem('abdonm-tetris-hi'), 10) || 0; } catch (e) { }
+
+			function makeGrid() {
+				var g = [];
+				for (var y = 0; y < ROWS; y++) {
+					g.push(new Array(COLS).fill(null));
+				}
+				return g;
+			}
+
+			/* 7-bag randomizer, so you never starve for an I piece */
+			function nextKey() {
+				if (!bag.length) {
+					bag = KEYS.slice();
+					for (var i = bag.length - 1; i > 0; i--) {
+						var j = Math.floor(Math.random() * (i + 1));
+						var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+					}
+				}
+				return bag.pop();
+			}
+
+			function spawn(key) {
+				var m = SHAPES[key].map(function (r) { return r.slice(); });
+				return { key: key, m: m, x: Math.floor((COLS - m[0].length) / 2), y: 0 };
+			}
+
+			function rotate(m) {
+				var n = m.length, r = [];
+				for (var y = 0; y < n; y++) {
+					r.push(new Array(n).fill(0));
+					for (var x = 0; x < n; x++) { r[y][x] = m[n - 1 - x][y]; }
+				}
+				return r;
+			}
+
+			function collides(p, nx, ny, m) {
+				m = m || p.m;
+				for (var y = 0; y < m.length; y++) {
+					for (var x = 0; x < m[y].length; x++) {
+						if (!m[y][x]) { continue; }
+						var gx = nx + x, gy = ny + y;
+						if (gx < 0 || gx >= COLS || gy >= ROWS) { return true; }
+						if (gy >= 0 && grid[gy][gx]) { return true; }
+					}
+				}
+				return false;
+			}
+
+			function move(dx, dy) {
+				if (collides(piece, piece.x + dx, piece.y + dy)) { return false; }
+				piece.x += dx; piece.y += dy;
+				return true;
+			}
+
+			function tryRotate() {
+				var m = rotate(piece.m);
+				var kicks = [0, -1, 1, -2, 2];
+				for (var i = 0; i < kicks.length; i++) {
+					if (!collides(piece, piece.x + kicks[i], piece.y, m)) {
+						piece.m = m; piece.x += kicks[i];
+						return;
+					}
+				}
+			}
+
+			function lock() {
+				for (var y = 0; y < piece.m.length; y++) {
+					for (var x = 0; x < piece.m[y].length; x++) {
+						if (piece.m[y][x] && piece.y + y >= 0) {
+							grid[piece.y + y][piece.x + x] = piece.key;
+						}
+					}
+				}
+				clearLines();
+				piece = nextPiece;
+				nextPiece = spawn(nextKey());
+				drawNext();
+				if (collides(piece, piece.x, piece.y)) { gameOver(); }
+			}
+
+			function clearLines() {
+				var cleared = 0;
+				for (var y = ROWS - 1; y >= 0; y--) {
+					var full = true;
+					for (var x = 0; x < COLS; x++) {
+						if (!grid[y][x]) { full = false; break; }
+					}
+					if (full) {
+						grid.splice(y, 1);
+						grid.unshift(new Array(COLS).fill(null));
+						cleared++;
+						y++; /* re-check this row, it holds new contents now */
+					}
+				}
+				if (!cleared) { return; }
+				var table = [0, 40, 100, 300, 1200];
+				score += table[cleared] * level;
+				lines += cleared;
+				level = Math.floor(lines / 10) + 1;
+				updateHud();
+			}
+
+			function dropSpeed() {
+				return Math.max(80, 800 - (level - 1) * 70);
+			}
+
+			function softDrop() {
+				if (!move(0, 1)) { lock(); } else { score += 1; updateHud(); }
+				dropAcc = 0;
+			}
+
+			function hardDrop() {
+				var d = 0;
+				while (move(0, 1)) { d++; }
+				score += d * 2;
+				lock();
+				updateHud();
+				dropAcc = 0;
+			}
+
+			function updateHud() {
+				document.getElementById('t-score').innerHTML = score;
+				document.getElementById('t-lines').innerHTML = lines;
+				document.getElementById('t-level').innerHTML = level;
+				if (score > hi) {
+					hi = score;
+					try { localStorage.setItem('abdonm-tetris-hi', String(hi)); } catch (e) { }
+				}
+				document.getElementById('t-hi').innerHTML = hi;
+			}
+
+			/* ---- drawing: chunky beveled blocks, like it's 1996 ---- */
+			function cell(c, x, y, key, size) {
+				size = size || CELL;
+				var col = COLORS[key];
+				c.fillStyle = col;
+				c.fillRect(x, y, size, size);
+				c.fillStyle = 'rgba(255,255,255,0.55)';
+				c.fillRect(x, y, size, 3);
+				c.fillRect(x, y, 3, size);
+				c.fillStyle = 'rgba(0,0,0,0.45)';
+				c.fillRect(x, y + size - 3, size, 3);
+				c.fillRect(x + size - 3, y, 3, size);
+				c.strokeStyle = '#000000';
+				c.lineWidth = 1;
+				c.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+			}
+
+			function draw() {
+				ctx.fillStyle = '#000000';
+				ctx.fillRect(0, 0, board.width, board.height);
+
+				ctx.strokeStyle = '#1a1a1a';
+				ctx.lineWidth = 1;
+				for (var i = 1; i < COLS; i++) {
+					ctx.beginPath(); ctx.moveTo(i * CELL + 0.5, 0); ctx.lineTo(i * CELL + 0.5, board.height); ctx.stroke();
+				}
+				for (var j = 1; j < ROWS; j++) {
+					ctx.beginPath(); ctx.moveTo(0, j * CELL + 0.5); ctx.lineTo(board.width, j * CELL + 0.5); ctx.stroke();
+				}
+
+				for (var y = 0; y < ROWS; y++) {
+					for (var x = 0; x < COLS; x++) {
+						if (grid[y][x]) { cell(ctx, x * CELL, y * CELL, grid[y][x]); }
+					}
+				}
+
+				if (piece && !dead) {
+					/* ghost piece */
+					var gy = piece.y;
+					while (!collides(piece, piece.x, gy + 1)) { gy++; }
+					ctx.globalAlpha = 0.22;
+					for (var a = 0; a < piece.m.length; a++) {
+						for (var b = 0; b < piece.m[a].length; b++) {
+							if (piece.m[a][b]) { cell(ctx, (piece.x + b) * CELL, (gy + a) * CELL, piece.key); }
+						}
+					}
+					ctx.globalAlpha = 1;
+
+					for (var p = 0; p < piece.m.length; p++) {
+						for (var q = 0; q < piece.m[p].length; q++) {
+							if (piece.m[p][q] && piece.y + p >= 0) {
+								cell(ctx, (piece.x + q) * CELL, (piece.y + p) * CELL, piece.key);
+							}
+						}
+					}
+				}
+
+				if (dead) { banner('GAME OVER', 'PRESS R TO RETRY'); }
+				else if (paused) { banner('PAUSED', 'PRESS P TO RESUME'); }
+				else if (!running) { banner('TETRIS', 'PRESS START'); }
+			}
+
+			function banner(big, small) {
+				ctx.fillStyle = 'rgba(0,0,0,0.78)';
+				ctx.fillRect(0, board.height / 2 - 46, board.width, 92);
+				ctx.strokeStyle = '#ffffff';
+				ctx.lineWidth = 2;
+				ctx.strokeRect(4, board.height / 2 - 44, board.width - 8, 88);
+				ctx.textAlign = 'center';
+				ctx.fillStyle = '#ffff00';
+				ctx.font = 'bold 26px "Courier New", monospace';
+				ctx.fillText(big, board.width / 2, board.height / 2 - 4);
+				ctx.fillStyle = '#00ff00';
+				ctx.font = 'bold 13px "Courier New", monospace';
+				ctx.fillText(small, board.width / 2, board.height / 2 + 24);
+			}
+
+			function drawNext() {
+				nctx.fillStyle = '#000000';
+				nctx.fillRect(0, 0, nextCv.width, nextCv.height);
+				if (!nextPiece) { return; }
+				var m = nextPiece.m, size = 18;
+				var minX = 9, maxX = -1, minY = 9, maxY = -1;
+				for (var y = 0; y < m.length; y++) {
+					for (var x = 0; x < m[y].length; x++) {
+						if (m[y][x]) {
+							if (x < minX) { minX = x; }
+							if (x > maxX) { maxX = x; }
+							if (y < minY) { minY = y; }
+							if (y > maxY) { maxY = y; }
+						}
+					}
+				}
+				var w = (maxX - minX + 1) * size, h = (maxY - minY + 1) * size;
+				var ox = (nextCv.width - w) / 2, oy = (nextCv.height - h) / 2;
+				for (var a = minY; a <= maxY; a++) {
+					for (var b = minX; b <= maxX; b++) {
+						if (m[a][b]) {
+							cell(nctx, ox + (b - minX) * size, oy + (a - minY) * size, nextPiece.key, size);
+						}
+					}
+				}
+			}
+
+			function loop(time) {
+				rafId = requestAnimationFrame(loop);
+				var dt = time - (lastTime || time);
+				lastTime = time;
+				if (running && !paused && !dead) {
+					dropAcc += dt;
+					if (dropAcc > dropSpeed()) {
+						dropAcc = 0;
+						if (!move(0, 1)) { lock(); }
+					}
+				}
+				draw();
+			}
+
+			function reset() {
+				grid = makeGrid();
+				bag = [];
+				score = 0; lines = 0; level = 1;
+				dead = false; paused = false;
+				dropAcc = 0;
+				piece = spawn(nextKey());
+				nextPiece = spawn(nextKey());
+				drawNext();
+				updateHud();
+			}
+
+			function start() {
+				reset();
+				running = true;
+				document.getElementById('t-start').innerHTML = 'RESTART';
+			}
+
+			function gameOver() {
+				dead = true;
+				running = false;
+				updateHud();
+			}
+
+			document.getElementById('t-start').onclick = function () { start(); this.blur(); };
+			document.getElementById('t-pause').onclick = function () {
+				if (running && !dead) { paused = !paused; }
+				this.blur();
+			};
+
+			var pad = document.querySelectorAll('.t-pad .t-btn');
+			for (var i = 0; i < pad.length; i++) {
+				pad[i].onclick = function () {
+					if (!running || paused || dead) { return; }
+					var a = this.getAttribute('data-act');
+					if (a === 'left') { move(-1, 0); }
+					else if (a === 'right') { move(1, 0); }
+					else if (a === 'down') { softDrop(); }
+					else if (a === 'rotate') { tryRotate(); }
+					else if (a === 'drop') { hardDrop(); }
+				};
+			}
+
+			document.addEventListener('keydown', function (e) {
+				var k = e.key;
+				if (k === 'p' || k === 'P') {
+					if (running && !dead) { paused = !paused; }
+					return;
+				}
+				if (k === 'r' || k === 'R') { start(); return; }
+				if (!running || paused || dead) { return; }
+				if (k === 'ArrowLeft') { move(-1, 0); }
+				else if (k === 'ArrowRight') { move(1, 0); }
+				else if (k === 'ArrowDown') { softDrop(); }
+				else if (k === 'ArrowUp') { tryRotate(); }
+				else if (k === ' ' || k === 'Spacebar') { hardDrop(); }
+				else { return; }
+				e.preventDefault(); /* don't scroll the page while playing */
+			});
+
+			reset();
+			updateHud();
+			rafId = requestAnimationFrame(loop);
+		})();
+	</script>
+</body>
+
+</html>

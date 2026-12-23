@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LC-3 Assembly for VS Code</title>
+</head>
+<body>
+  <h1>LC-3 Assembly for VS Code</h1>
+  <p>v1.0.2 &mdash; Full-featured LC-3 assembly language support based on the Yale Patt &amp; Sanjay Patel textbook on the LC-3 ISA, Introduction to Computing System (3e, 2020).</p>
+
+  <h2>Documentation</h2>
+  <p>For detailed documentation, please refer to the <a href="lc3-extension-guide.pdf">LC-3 Extension Guide</a>.</p>
+
+  <h2>Download</h2>
+  <p><a href="lc3-assembly-1.0.2.vsix" download>lc3-assembly-1.0.2.vsix (Internal/UT)</a> (~294 KB, requires VS Code 1.75+)</p>
+
+  <h2>Installation</h2>
+  <p><b>GUI:</b> VS Code &rarr; Extensions sidebar &rarr; &hellip; menu &rarr; "Install from VSIX&hellip;" &rarr; select the file.</p>
+  <p><b>Command line:</b></p>
+  <pre>code --install-extension lc3-assembly-1.0.2.vsix</pre>
+
+  <h2>Features</h2>
+  <ul>
+    <li>Syntax highlighting for .asm, .lc3, and .s files</li>
+    <li>Hover documentation with binary encoding for all instructions, TRAPs, and pseudo-ops</li>
+    <li>Autocomplete for instructions, registers, labels, pseudo-ops, and TRAP routines</li>
+    <li>Real-time diagnostics &mdash; missing .ORIG/.END, invalid registers, immediate range checks, operand validation, undefined/unused labels</li>
+    <li>Signature help &mdash; inline parameter hints while typing</li>
+    <li>Go-to-definition and find-all-references for labels</li>
+    <li>Document outline and breadcrumbs for labels</li>
+    <li>Code snippets &mdash; program template, subroutine, loops, and more</li>
+  </ul>
+
+  <h2>Source &amp; Issues</h2>
+  <p><a href="https://github.com/abdonmorales/lc3-vscode">github.com/abdonmorales/lc3-vscode</a></p>
+
+  <hr>
+  <p><small>&copy; 2026 Abdon Morales &mdash; <a href="https://abdonmorales.github.io/">abdonmorales.github.io</a> &mdash; The University of Texas at Austin</small></p>
+</body>
+</html>
